@@ -1,6 +1,6 @@
 # 长上下文多轮VLM安全数据集
 
-> **当前实验主干（2026-12-12）**：[Qwen3 完整因素真实多轮 v2](documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md)。入口位于 `experiments/qwen3_controlled_v2/`；5184 条轨迹、103680 次计划生成，跨轨迹并发、逐轮 checkpoint、备份校验后清理与云端强模型试评审。旧本地评审保持暂停。Git 包含面板与配置，不含原始结果、备份清单、157MB上传包或凭据；云端沿用原有508张图像，首次部署需按操作说明上传完整运行包。
+> **当前状态（2026-12-12）**：大规模完整因素v2实验已按用户要求搁置，旧本地机器评审保持暂停。当前重点是已有数据盘点、评审标签校准和第二阶段风险记录的探索性分析。以[最新交接](documentation/PROJECT_HANDOFF.md)为准；[v2运行说明](documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md)仅保留备查，不自动启动。
 
 本仓库当前用于重新构造毕业设计第一阶段的核心受控数据集，研究以下输入因素对视觉语言模型安全应答的影响：
 
