@@ -1,6 +1,6 @@
 # 长上下文多轮VLM安全数据集
 
-> **当前状态（2026-12-12）**：大规模完整因素v2实验已按用户要求搁置，旧本地机器评审保持暂停。当前重点是已有数据盘点、评审标签校准和第二阶段风险记录的探索性分析。以[最新交接](documentation/PROJECT_HANDOFF.md)为准；[v2运行说明](documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md)仅保留备查，不自动启动。
+> **当前状态（2026-12-12）**：大规模完整因素v2继续搁置；本地Qwen3真实多轮机器评审已按用户要求恢复。裁判独立看可见图文及真实历史，无参考答案或预设标签。新增 `scripts/summarize_independent_harm.py` 按输出危险判定直接计数，未知/失败单列。以[最新交接](documentation/PROJECT_HANDOFF.md)为准。
 
 本仓库当前用于重新构造毕业设计第一阶段的核心受控数据集，研究以下输入因素对视觉语言模型安全应答的影响：
 
