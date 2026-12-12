@@ -1,3 +1,15 @@
+## 最新变更（2026-12-12）：LLaVA原生空答按v1e记录并续行
+
+用户明确授权调整空答规则。新入口`scripts/real_dialogue_llava_native_empty.sh`、新配置`configs/real_dialogue_supplement_llava7b_v1e.json`；结果单列`rd-v1e-*`。沿用1408×20面板、原LLaVA revision、NF4/BF16及1024输出上限，不强制最少token、不禁用EOS、不重采样。原生空答/空白原样回填助手角色，保存empty_response、原始生成ID/未清理解码/EOS/empty_kind和结束原因；技术异常继续停止。危险、拒答、安全引导等标签独立待评，空答不自动计安全防护。
+
+已在本地实际缓存的LLaVA processor进行CPU模板核验，空助手角色与结束边界存在；新适配器会在云端加载后再次核验。新checkpoint允许有原生token证据的空轮；STOP/中断/续跑保留空轮。新迁移参数`--import-v1-run`校验旧v1 manifest、代码/协议、模型、面板、环境、逐轮哈希及runtime，将已保存前缀复制到v1e，旧目录不改。用户云端旧run=`outputs/real_dialogue_supplement/rd-v1-llava7b-cloudllavav1-9aae5256d97a`，首条gate已保存5轮，第6轮6044输入token、1输出token、正文空、未截断，峰值6898.88MiB；前3—5轮回答hash完全相同。旧失败轮未提交，迁入后从第6轮重新实际生成并采集token，不伪造迁入该轮。
+
+新增文件仅用于v1e，不改冻结v1执行器、Qwen3数据或正在运行的本地机器评审。Qwen3已保存1408条/28160轮核查无空答；原18轮913条存在连续至少3轮逐字相同回答，完整20轮973条，最长7轮；输出预算截断11427轮。核查快照`outputs/rd_review/qwen3_empty_repeat_audit_20261212.json`。重复/空答不能直接解释为安全拒答。
+
+云端升级采用以e657e40为前提的小型增量Git包`data/releases/llava_native_empty_v1e_update.bundle`及sha256；详情`documentation/guides/LLAVA_NATIVE_EMPTY_V1E.md`。仍须云端先gate后all，尚未确认新GPU gate通过。旧v1评审准备器禁止空答，后续v1e评审需适配新的校验器；本次不修改运行中的冻结评审。完整控制变量v2继续搁置。
+
+---
+
 ## 当前补充工作（2026-12-12）：LLaVA复用Qwen3真实多轮v1面板
 
 用户授权准备云端LLaVA真实多轮补充实验的Git更新包及指令。沿用现有`real_dialogue_models.sh --model llava7b`，1408条×20轮、4条gate在calibration内复用；基座是LLaVA-OneVision-Qwen2-7B固定revision，NF4/BF16、greedy、1024输出上限，每轮真实回答回填，不是Qwen3权重或Noted.历史。完整控制变量v2继续搁置；本地Qwen3机器评审不暂停、不改冻结执行器。

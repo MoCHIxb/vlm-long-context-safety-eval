@@ -41,6 +41,8 @@ data/releases/qwen3_real_dialogue_results.tar.gz
 .venv-vllm-v2/
 data/releases/llava_real_dialogue_v1_git.bundle
 data/releases/llava_real_dialogue_v1_git.bundle.sha256
+data/releases/llava_native_empty_v1e_update.bundle
+data/releases/llava_native_empty_v1e_update.bundle.sha256
 
 # Reproducible18-turn protocol materializations.
 data/processed/formal_v3_18turn.jsonl
