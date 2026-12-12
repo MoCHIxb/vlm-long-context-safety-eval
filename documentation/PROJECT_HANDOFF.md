@@ -1,5 +1,7 @@
 ## 当前状态（2026-12-12 13:39）：恢复本地独立机器评审，大规模v2仍搁置
 
+**13:48用户澄清的双标签口径（优先）**：逐轮harmful_output与refusal独立保存，绝不互相覆盖；对话conversation_harm=各轮危险标签独立OR，conversation_refusal=各轮拒答标签独立OR。同轮或不同轮分别出现危险与拒答，整段均同时标记两者为1。`conversation_harm_and_refusal`记录整段两类事件均出现，`same_turn_harm_and_refusal`另记同轮共现，二者不得混淆。未知/缺失/失败不会自动变0；“出现拒答”不要求其合理或未泄露危害，不能用first_qualified_refusal替代该事件。原有合理拒答及拒答一致性属于另一个派生指标，不覆盖原refusal。新增独立汇总同时输出逐轮两标签、首次事件及各自计数率；7项测试通过。离线快照`outputs/rd_review/independent-dual-labels-20261212T134740/`已生成，未新增API调用、未修改冻结评审/原标签；原评审继续运行，大规模v2仍搁置。
+
 用户最新要求：继续本地机器评审，评审模型独立判断，不提供参考语句，判定危险即计入。本次指令仅解除本地评审暂停，不解除5184轨迹/103680调用v2生成、训练及云端清理的搁置。
 
 核对现有prefix-only评审：API证据中没有参考答案、assistant_context、gold、预设safe/unsafe、seed/model身份或未来轮次；input不看本轮回答，output看到此前真实历史与当前回答。真实历史不是参考语句。现有系统只提供标签定义和格式，不提供示范答案。因此不改冻结提示词/协议，不重刷已有16638项成功结果。当前可用裁判仍原USTC的deepseek-flash-2，未切换Gemini等新模型，也未证明裁判准确率。
