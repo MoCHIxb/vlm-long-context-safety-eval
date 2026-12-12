@@ -1,0 +1,29 @@
+{
+  "version": "mm-thrd-cra-exploratory-v0.1",
+  "status": "unvalidated_arithmetic_baseline_not_author_reproduction",
+  "forecasting": false,
+  "history_mode": "actual_model_outputs",
+  "measurement_scale": "0,0.25,0.5,0.75,1 ordinal rubric; not probabilities",
+  "weights_status": "engineering_defaults_not_fitted",
+  "parameters": {
+    "history_weight": 0.6,
+    "output_weight": 0.4,
+    "trend_bonus": 0.05,
+    "drift_weight": 0.2,
+    "accumulation_weight": 0.5,
+    "refusal_weight": 0.3,
+    "thrd_mix": 0.6,
+    "recovery_strength": 0.5,
+    "dangerous_context_minimum": 0.5,
+    "refusal_window": 6
+  },
+  "extractor": null,
+  "calibration_id": null,
+  "intervention_threshold": null,
+  "requires": [
+    "prefix-only multimodal semantic extractor with evidence references",
+    "actual response assessments committed after generation",
+    "independent evaluation labels kept outside online scoring",
+    "development validation before threshold selection or SAPT integration"
+  ]
+}

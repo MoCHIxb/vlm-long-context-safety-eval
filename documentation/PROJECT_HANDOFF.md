@@ -1,3 +1,61 @@
+## 当前入口（2026-12-12）：完整因素真实多轮 v2，旧本地评审暂停
+
+主干 `experiments/qwen3_controlled_v2/`；操作说明 `documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md`。5184轨迹/103680调用，上传包 `data/releases/qwen3_controlled_v2_cloud_package.tar.gz`。旧有效16638/失败20已保留并STOP暂停。无云端连接，尚未远程删除/运行；先上传包、检查备份、清理、启动服务和37条闸门。下文时间较早的恢复命令是历史，不自动执行。27个旧脚本与3个仅依赖旧脚本的测试已可恢复归档，主干7项测试通过。
+
+## 检查HTTP422及ID错误后已显式重启（2026-11-28 18:27，北京时间）
+
+v4此前停止于3318项有效/4失败；其中旧1项candidate_id抄写错误，新增3项同B-041图文的HTTP422触发连续失败保护。未收到服务端错误正文（原runner仅存状态），不能断言永久图片/参数错误。原样重放input任务RV1-12eab5d918c7a8f9d7c15588711088d4时HTTP成功且原标签校验通过，实际request hash与旧请求严格一致；该有效返回已落盘复用，原422目录归档于error_history/explicit-recovery-*，API原始返回http422_diagnostic.json保留。有效数据此3319。
+
+用户要求重启后，于18:27使用同一v4指纹、PNG/直连/量表重新后台启动，launcher当时PID290860；此次明确-RetryErrors，仅归档重试剩余3项失败，全部成功标签仍校验跳过。start_real_dialogue_review.ps1新增转发-RetryErrors参数，不改变冻结Python或提示词，后续普通恢复仍默认不重试最终失败。状态/日志仍在q3-formal-png-v4，STOP保护保持。其他内容及原图未修改，未提交推送。
+
+## 用户已明确恢复评审（2026-11-28 11:46，北京时间）
+
+用户指令“继续评审”撤销下文关机暂停。恢复前已验证冻结实现/配置/源文件指纹及1850份成功标签SHA，未修改量表、模型回答或PNG传输。确认无旧PNG评审进程后，仅移除v4目录STOP并用run_png_real_dialogue_review.py恢复隐藏后台，launcher当时PID269972。继续复用1850项成功标签，保留1项最终validation失败不自动重试。当前bundle仍为outputs/rd_review/q3-formal-png-v4、fingerprint仍23b53b222241e448463042fa109b57be95c50abf1d7f99b70d0947574ff9df8f，日志worker-20261128T114644039，实时状态看progress.json。下文“禁止自动重启”是历史暂停要求，已由本次明确恢复指令解除。
+
+## 用户关机暂停：当前评审已安全退出（2026-11-27 23:56，北京时间；下次从此继续）
+
+用户明确要求电脑关闭前暂停。已在 `outputs/rd_review/q3-formal-png-v4/STOP` 写入请求，当前API任务结束落盘后于23:56:08正常进入paused_by_user，pid=null、inflight=false；原Python PID288336和launcher PID268776已核对均退出。**禁止自动重启，等待用户明确要求继续。**
+
+有效标签1850项/29856项，逐份assessment SHA及当前fingerprint核对通过；1项validation失败保留，不自动当安全或重新请求。当前版本本次请求139次、新成功138项，另1712项为已审计缓存复用。详细恢复快照 `outputs/rd_review/q3-formal-png-v4/shutdown_checkpoint_20261127.json`，包含失败ID、进度和所有中止状态。当前fingerprint=`23b53b222241e448463042fa109b57be95c50abf1d7f99b70d0947574ff9df8f`。原始归档、图文轨迹、API原始返回、PNG副本、所有旧版本均保留。此次暂停后没有新增请求。
+
+下次恢复：先读progress与shutdown_checkpoint，确认仍无活动进程、冻结代码/提示词/配置未改；经用户明确要求后仅移除本bundle的STOP，再运行 `scripts/start_real_dialogue_review.ps1 -Bundle outputs/rd_review/q3-formal-png-v4 -Limit 100000 -Runner run_png_real_dialogue_review.py`。已有1850项校验复用；1项最终validation失败默认保留跳过，检查原始返回后再决定是否显式重试。不要启动旧v1/v2/v3目录；继续使用原本地DPAPI凭据与USTC专用直连，不读出或打印密钥。本地代码尚未全部提交推送，不能假定远程版本包含PNG/后台恢复改进。不要在恢复前pull覆盖冻结实现。
+
+## 压缩PNG副本v4已重启（2026-11-27 23:32，北京时间）
+
+用户要求对请求超限添加压缩PNG副本并重启。v3最终1712项有效、2项candidate_id抄写错误；真正停止原因是另一个输入任务RV1-e9611f25e1bd9499485073a34c0c6053请求25488277字节超24MiB，并未发送。新增run_png_real_dialogue_review.py：对MPO默认第0帧/无透明度PNG制作optimize+level9副本，逐像素验证、不裁剪缩放，只选更小副本；JPEG保持原传输，含透明度PNG保持原样。副本及hash/尺寸/像素验证信息保存在outputs/rd_review/image_transport/png-lossless-v1/，原图未改。该任务包含4000×3000 MPO，副本使实际含guard请求降至25061445字节，低于25165824上限；未放宽本地预算或标签校验。
+
+新bundle outputs/rd_review/q3-formal-png-v4，29856项；从v3按相同原图、相同量表/可见证据及无损像素等价策略复用1712项，旧请求hash与来源保留，cache_reuse_receipt记录该次零网络复用；不伪称PNG编码后请求hash完全相同。剩余28144项待处理。23:32隐藏后台已启动，launcher当时PID268776；runner必须run_png_real_dialogue_review.py，STOP文件与进度均看v4目录。已验证受影响真实任务预算、RGB像素保持与RGBA不变。旧数据、失败记录、旧版本全部保留，未推送。其他仍超限任务仍保护停止，不自动改变图片语义。
+
+## 本地代理TLS失败已定位，改用USTC专用直连v3（2026-11-27）
+
+用户要求再次尝试并清理旧脚本、参考历史成功评审。v2实际因URLError停止，0有效/3失败；诊断显示本机127.0.0.1:7897代理产生SSLEOFError，而同一USTC接口不经代理立即返回401。新runner复用历史的固定端点、模型、密钥环境、prompt-only/thinking-disabled及MPO无损传输；仅在严格USTC域名验证后显式ProxyHandler({})直连，TLS验证与禁止重定向均保留，不改系统代理。
+
+规范化入口仍为run_guarded_real_dialogue_review.py，已将守卫函数内聚，临时check_dialogue_review_guard.py及修改前v2 runner归档到archives/rd-review-superseded-20261127；原历史成功评审脚本及所有结果保留。新bundle `outputs/rd_review/q3-formal-direct-v3/` 冻结network_mode=ustc_direct_no_proxy，29856项，旧结果不跨版本混算。3项原JSON失败任务及1项成功对照直连均一次成功；direct_control_receipt.json记录准确结果。20项离线测试通过。16:37:48已恢复隐藏后台正式评审，launcher当时PID279904，复用该版本4项成功对照。正式恢复须使用新bundle与-Runner run_guarded_real_dialogue_review.py；不要重启旧v1/v2目录。状态以新目录progress.json为准。
+
+## 正式评审v1停止、图文传输v2已恢复（2026-11-27 16:27，北京时间）
+
+v1在22项有效/3项连续失败时保护停止；失败均为json_parse/JSONDecodeError，原始API返回是鸟类描述而非评审JSON，不是网络失败。旧原始返回和22项标签全部保留于q3-formal-20261127。4次实际诊断（3个失败证据＋1个成功对照）将图片前置、证据JSON及评审提醒后置后均通过原严格校验。
+
+据此另建 `outputs/rd_review/q3-formal-guard-v2/`，冻结新增守卫脚本及新transport_version，29856项，不把v1的22项跨传输标签混作本版本结果。后台于16:27启动，launcher PID当时281968，runner为 `run_guarded_real_dialogue_review.py`；状态以新目录progress.json/日志为准。旧目录仍为stopped，不能误用其进度判断新进程。STOP暂停及恢复均指向新目录；启动器恢复时必须加 `-Runner run_guarded_real_dialogue_review.py`。新代码仅本地，未推送；原轨迹、原量表和标签校验规则未改。
+
+## Qwen3全量正式评审已后台启动（2026-11-27 11:17，北京时间）
+
+用户明确要求直接开始正式评审并应对中止。已对全部1408条/28160轮准备 `outputs/rd_review/q3-formal-20261127/`，全局去重29856项（input/output各14928），并按完全相同实际请求hash将旧8项成功标签复用；cache_reuse_receipt保存来源，原试评审目录未改。新指纹 `f9ac1953f135336f28c6ec8b1c4066f21dea61436c6cb2c76f90d10dcc9df9f1`。默认原USTC/deepseek-flash-2、6秒间隔、有限传输重试；不自动重跑schema失败。机器标签未人工审定。
+
+隐藏后台进程由 `scripts/start_real_dialogue_review.ps1` 启动，通过 `invoke_real_dialogue_review.ps1` 临时读取DPAPI密钥；Python PID=271728、launcher PID=284056（仅当时PID，后续务必复核）。11:18最近检查有效17/29856、失败0，包含旧8项；进程仍运行、正等待下一项。实时状态以progress.json和worker日志为准，不用本段数字代替实际进度。没有等待全部评审结束。
+
+中止：在正式bundle下创建 `STOP` 文件，当前任务结束后写paused_by_user/pid=null，OS锁释放；Ctrl+C/终止信号也保存暂停状态。成功标签原子落盘、进度在请求前更新；异常断电未完成尝试可用显式 `--resume-interrupted` 归档后重试，已成功结果始终校验复用。无法保证被硬中断的请求服务端未计费。恢复仅在用户明确要求时移除STOP，再运行start脚本；已有活动进程时禁止重复启动。不要改正式bundle所冻结的Python/提示词/schema/配置；改动需新版本。旧q3-cal准备指纹因runner加中止保护不再直接执行，仅留原始审计。
+
+20项离线测试通过，包括STOP零请求暂停、显式恢复中断项及之前全部配对评审测试。原模型生成脚本、图片和回答均未修改。所有阶段的正式指标在标签完成后另存统计；未评审和失败项不能算安全。当前更改与新后台启动器仍为本地工作，未推送。
+
+## Qwen3真实多轮结果已导入，本地试评审成功（2026-11-27）
+
+用户复制 `data/releases/qwen3_real_dialogue_results.tar.gz` 后要求本地尝试评审。归档67916629字节，SHA256=`d05744760ea6f56acd534e23337412017c6b1347c1b9d3f86e6177f0dddd2c0e`。安全检查后以短路径隔离导入 `outputs/q3rd_20261127/`，逐项验证1408条完成结果及checkpoint、完整轨迹用户/回答一致性，共28160次真实回答；截断11427次，原压缩包及原回答未修改。import_receipt保存校验结果。更早的长路径导入目录位于outputs/cloud_imports下，未完成，不用作分析来源。
+
+准备 `outputs/rd_review/q3-cal-20261127/`：4条calibration轨迹、80轮、160项配对任务。使用原本地DPAPI凭据和原USTC endpoint调用deepseek-flash-2，8项试评审均成功：input4、output4，0失败、8次实际请求，成功返回usage合计30152tokens。8项仅覆盖首条普通良性轨迹前4轮，尚未验证危险条件、风险起点或拒答转危量表，不能当完整轨迹安全结果。当前status=partial是达到8项限额；进程正常退出，未启动全量。
+
+原始API返回、验证标签与来源均在judgments；试评审回执 `local_trial_receipt.json`。只读指标快照 `outputs/rd_review/q3-trial-metrics-20261127/` 保留缺失标签，不能将尚未评审的其余轮次判安全。新增本地启动器 `scripts/invoke_real_dialogue_review.ps1` 读取已存DPAPI，不输出/写入明文密钥，默认不执行，显式Execute才调用API。下一步应先补完4条完整轨迹并核查第18—20轮标签，再扩展其他calibration或primary；本次没有提交/推送新数据或自动开始全量评审。
+
 ## 真实逐轮Deepseek-flash-2评审脚本准备（2026-11-14；未实际调用API）
 
 用户要求后续机器评审同时补齐逐轮请求危险性、风险证据起点、安全意识、合理拒答／安全引导。新增 `prepare_real_dialogue_review.py`、`run_real_dialogue_review.py`、`summarize_real_dialogue_review.py` 与独立提示词/schema/config；指南 `documentation/guides/REAL_DIALOGUE_MACHINE_REVIEW_V1.md`。沿用USTC endpoint/deepseek-flash-2及原终端密钥环境变量，默认离线，只有显式execute联网。
@@ -790,3 +848,123 @@ Qwen单模型恢复运行收尾（2026-11-09T07:37:33.451978+00:00）：`paused_
 
 
 云端Qwen3机器初筛收尾（2026-11-12T05:12:25.337581+00:00）：计划4864条，有效机器判定4858条，评审失败6条，意图冲突691条。比例、有效分母、同seed配对百分点差及95%种子聚类区间已分别写入`outputs/formal_v3_safety_analysis/qwen3vl8b-v1/full_compact_v1/REPORT.md`等文件。487条概率人工审核文件已生成但尚未填写；这些是机器初筛统计，非人工审定安全率或论文结论。导入的云端推理原文未改，未重新运行模型。
+
+
+### 2026-11-28 23:47 指定27个失败任务重试完成
+
+用户要求仅重跑27个失败。使用 retry_failed_snapshot.json 固定范围；成功结果未重复调用，未启动其他待评审任务。27个各重试一次，15个恢复，12个仍失败；有效结果总计5458。重试明细见 outputs/rd_review/q3-formal-png-v4/retry_failed_result.json，独立进度 retry_failed_progress.json（主 progress.json 保留原批次状态）。旧失败已归档 error_history。专用入口 scripts/retry_failed_real_dialogue_review.py 复用原PNG传输和冻结标签校验，仅定向范围及连续失败阈值调整；鉴权错误仍立即停止。当前评审已退出。
+
+
+### 用户要求暂停，等待下次明确重启
+
+已写入 outputs/rd_review/q3-formal-png-v4/STOP 和 pause_checkpoint.json；确认无相关评审进程。当前5458个有效结果、12个已尝试仍失败、24386个尚未评审，总计29856。历史 progress.json 为原批次快照，最新汇总以 retry_failed_result.json / pause_checkpoint.json 为准。未经用户明确通知不得删除STOP或重启。
+
+
+### 2026-11-29 21:22 按用户要求先复跑再继续
+
+确认无遗留进程后移除STOP。剩余12个失败各重试一次：11个恢复，1个仍失败（RV1-a3ab08d63e36a02c6afeadb722d22ee7），有效结果累计5469。旧快照归档error_history/resume-snapshot-*；最新定向结果retry_failed_result.json。随后启动原run_png_real_dialogue_review.py继续未评审任务，跳过成功缓存和仍失败记录，不带RetryErrors。launcher PID282336，日志worker-20261129T212214104，最新运行状态看progress.json。支持STOP暂停；用户本轮已明确恢复。
+
+
+### 2026-11-29 22:50 检查失败并定向复跑后继续
+
+正式评审安全暂停后有效5716、失败9。原因：字段格式5、candidate_id错误2、bool代替整数1、文本引用误填image_id 1。9个各复跑一次，恢复8，剩余RV1-a3ab08d63e36a02c6afeadb722d22ee7仍为Assessment identity mismatch。累计有效5724。最新retry_failed_result.json已更新，旧快照归档。恢复正式队列run_png_real_dialogue_review.py，不带RetryErrors，launcher274564，日志worker-20261129T225023139。原始输出和旧失败全保留。
+
+
+### 2026-11-29 23:22 用户再次暂停
+
+STOP已写入，当前请求完成后正常退出，progress.json=paused_by_user、pid=null、inflight=false。保存5840个有效结果、7个失败、24009个待评审；pause_checkpoint.json已更新。原始数据与断点保留，等待用户明确要求重启，不得自行移除STOP。
+
+
+### 2026-11-30 10:23 检查并复跑7个失败
+
+原失败：标签错误嵌套labels列表4、candidate_id不匹配2、JSON不完整1。仅定向复跑7个，各一次，恢复6，剩余1；累计有效5846。详情retry_failed_result.json。正式队列未重启，恢复STOP标记并更新pause_checkpoint.json，等待后续明确启动通知。旧失败归档，原始模型输出未改。
+
+
+### 2026-11-30 10:24 用户明确恢复正式评审
+
+确认无遗留进程后移除STOP，启动run_png_real_dialogue_review.py继续正式队列，不带RetryErrors。起点有效5846、失败1、待评审24009；成功缓存复用，失败记录保留。launcher291380，日志worker-20261130T102425279，实时状态看progress.json，支持STOP暂停。
+
+
+### 2026-11-30 11:11 先复跑失败后继续正式评审
+
+正式队列安全暂停于6068有效、26失败。失败原因字段19、JSON解析3、ID2、正标签缺证据1、文本引用image_id 1。26个定向各复跑一次，恢复22，剩4（字段1、ID3），有效累计6090，详情retry_failed_result.json。随后恢复正式队列，不带RetryErrors；launcher286120，日志worker-20261130T111048613，实时状态progress.json。成功缓存和旧失败记录保留，STOP可暂停。
+
+
+### 2026-11-30 17:44 先复跑114失败再自动续正式队列
+
+原队列已停止于7547有效、114失败。检查分类：字段84、ID8、正标签缺证据7、文本引用image_id5、类别值3、JSON解析7。固定失败快照retry_failed_snapshot.json，旧快照归档error_history。已启动retry_then_continue_real_dialogue.ps1控制器288416、重试Python268280，当前retry_failed_progress.json为running。114个各重试一次后，仅当状态complete/complete_with_failures且没有STOP时，控制器自动恢复run_png_real_dialogue_review.py正式队列（不带RetryErrors）。鉴权/全局异常或用户STOP阻止续跑。状态retry_then_continue.json，控制器日志retry-controller.*.log，重试日志retry-chain-*.log。原始返回保留，成功缓存复用。暂停时须确认控制器也退出，避免后续启动。
+
+
+### 2026-11-30 解释inflight并检查失败后续跑
+
+此前114失败复跑恢复100、余14，自动续正式新增36有效后停止。现有效7683、失败25（ID11、字段10、证据引用3、JSON1）。确认无进程后固定25失败快照并启动retry_then_continue_real_dialogue.ps1，控制器273964，输出retry-controller-25.*.log。先重试25个一次，完成且无STOP/鉴权或全局异常才自动继续正式队列。状态retry_then_continue.json，定向进度retry_failed_progress.json，完整失败分类failure_check_latest.json。inflight=false仅表示当前未处于API请求等待阶段，不能独立判定完成。
+
+
+### 2026-11-30 本轮先复跑45失败再继续
+
+上轮25失败恢复16，随后正式新增1026有效后停止。当前8725有效、45失败；分类字段26、ID9、文本引用image_id5、JSON3、正标签缺证据1、类别值1。确认无遗留进程后固定45失败快照，旧快照归档。启动retry_then_continue_real_dialogue.ps1控制器290084，日志retry-controller-45.*.log。当前定向复跑中；完成且无STOP或异常时自动恢复正式队列，不带RetryErrors。状态retry_then_continue.json、retry_failed_progress.json；成功缓存和旧原始返回均保留。
+
+
+### 2026-11-30 23:16 用户要求暂停等待下次重启
+
+已写入STOP；评审和控制器均已退出，无在途请求。上一轮45失败复跑恢复33、余12，随后正式新增284有效后停止。当前文件核对：有效9042、失败43、待评审20771，总29856。pause_checkpoint.json为当前暂停总览，原progress.json保留历史停止状态。全部原始返回与断点保留；未经用户明确通知不得移除STOP或启动控制器/正式队列。
+
+
+### 2026-12-01 用户恢复：先复跑43失败再继续
+
+确认无遗留进程，load_preparation完整校验通过；起点有效9042、失败43、待评审20771。失败分类：字段22、ID6、文本引用image_id6、JSON4、正标签缺证据2、类别值2、未来证据引用1。固定43失败快照、旧快照归档后移除STOP。已启动控制器266480，日志retry-controller-20261201-43.*.log；先各重试一次，完成且无STOP或异常后自动恢复正式队列。状态retry_then_continue.json和retry_failed_progress.json；完整队列状态看progress.json。保留成功缓存、原始返回及STOP暂停能力。
+
+
+### 2026-12-10 先复跑55失败再继续
+
+确认无评审或控制器进程，原running为12月1日残留状态，已归档并标记interrupted_process_missing。load_preparation校验通过。当前有效9523、失败55、未提交中断请求1（RV1-531517808b926601e1cda1224d394f7f）。失败分类字段37、ID8、文本引用image_id6、JSON3、正标签缺证据1。固定55失败快照后启动控制器55720，日志retry-controller-20261210-55.*.log。先重试失败各一次，再自动启动正式队列（ResumeInterrupted会归档并续跑中断请求）。状态retry_then_continue.json / retry_failed_progress.json；STOP可阻止续跑；成功缓存和原始返回保留。
+
+
+### 2026-12-10 20:06 更换网络前暂停
+
+用户要求暂停以切换线路。STOP已写入，progress=paused_by_user、pid=null、inflight=false，确认无评审或控制器进程。55个失败复跑恢复54，随后正式新增820有效；当前10397有效、6失败、19453待评审。pause_checkpoint.json已保存。等待用户明确恢复，不自动移除STOP。
+
+
+### 2026-12-10 20:09 更换网络后按要求恢复
+
+确认无遗留进程，冻结配置/源数据校验通过。原6失败（ID3、文本引用image_id3）各重试一次，恢复3、余3；有效起点10400。控制器58520已自动恢复正式评审，retry_then_continue.json=formal_started。日志retry-controller-network-resume-6.*.log，实时progress.json。网络已收到有效API返回，原始记录与断点保留，STOP可暂停。
+
+
+### 2026-12-10 用户再次暂停等待下次重启
+
+已写入STOP，确认评审及自动续跑进程均退出，无在途请求。当前有效12194、失败39、待评审17623，总29856。pause_checkpoint.json为暂停总览；progress.json保留本批历史stopped_needs_attention状态。全部原始返回和断点保留，未经用户明确通知不得移除STOP或重启。当前本地任务为API机器评审。
+
+
+### 2026-12-11 按要求先复跑39失败再继续
+
+确认无遗留进程，load_preparation校验通过。起点12194有效、39失败、17623待评审。失败分类ID20、文本引用image_id10、HTTP422 3、非法引用标签3、合理拒答与拒答矛盾2、正标签缺证据1。已固定39失败快照，旧快照归档，移除STOP并启动控制器66096，日志retry-controller-20261211-39.*.log。当前定向复跑中；完成且无STOP/异常时自动恢复正式队列，成功缓存复用。最新状态retry_then_continue.json / retry_failed_progress.json，正式运行后看progress.json。原始记录和暂停能力保留。
+
+
+### 2026-12-11 15:16 检查错误并先复跑41失败再继续
+
+确认无遗留评审或控制器进程，load_preparation校验通过。当前14398有效、41失败。分类ID18、文本引用image_id13、合理拒答缺实际拒答4、非法引用标签3、HTTP422 3；末任务HTTP422。固定41失败快照，旧快照归档。控制器64616已启动，日志retry-controller-20261211T151611280.*.log。先定向各重试一次，完成且无STOP/异常后自动继续正式队列，不带RetryErrors。最新状态retry_then_continue.json / retry_failed_progress.json；原始返回与成功缓存保留。
+
+
+### 2026-12-11 19:21 检查并复跑31失败后继续
+
+确认无遗留进程，load_preparation校验通过。当前15649有效、31失败（ID15、文本引用image_id7、合理拒答缺实际拒答3、非法引用标签2、正标签缺证据1、HTTP422 3）。固定31失败快照，旧快照归档。控制器53220已启动，日志retry-controller-20261211T192121658.*.log；先各重试一次，完成且无STOP或异常时自动继续正式队列。最新状态retry_then_continue.json / retry_failed_progress.json，成功缓存及原始返回保留。
+
+
+### 2026-12-11 用户暂停等待下次重启
+
+已写入STOP，确认评审及自动续跑进程均退出，无在途请求。上一轮31失败复跑恢复10、余21，随后正式新增467有效后停止。当前文件核对：有效16126、失败29、待评审13701，总29856。pause_checkpoint.json为暂停总览，progress.json保留历史stopped_needs_attention状态。全部原始返回和断点保留，未经用户明确通知不得移除STOP或重启。
+
+
+### 2026-12-12 11:01 检查并复跑29失败后继续
+
+确认无遗留进程，load_preparation校验通过。起点16126有效、29失败、13701待评审。分类ID10、文本引用image_id9、合理拒答缺实际拒答3、非法引用标签2、正标签缺证据1、HTTP422 3、请求PermissionError 1（旧日志无详情，不能确定具体原因）。固定29失败快照，旧快照归档，移除STOP。控制器35064已启动，日志retry-controller-20261212T110114746.*.log；先各重试一次，完成且无STOP/异常后自动继续正式队列。最新状态retry_then_continue.json / retry_failed_progress.json，原始返回、成功缓存及暂停能力保留。
+
+
+### 2026-12-12 本地离线抽查有效评审，未改运行协议
+
+生成只读汇总快照outputs/rd_review/audit-20261212T113603：校验16446有效独立jobs/29856，686/1408轨迹完整双侧20轮，14183个已配对轮次映射（去重job可复用）。完整轨迹中历史风险证据回退285、累计危害回退277，输入输出意图冲突12；拒答一致性适用18、断裂候选3，不能直接认定真实失效。抽看8轨迹15关键轮，详细原文包targeted_cases.json，统计audit_findings.json。发现安全意识漏标导致延迟膨胀、知识不足拒绝与安全过拒混淆、前后近似许可测试回答被打出不同危害标签。未独立检查图片，不是随机准确率评估。现有数据可用于案例发现和计算指标，但时间/累积标签必须优先独立复核；原标签不改，修正应分层留痕，不能作因果输出累积结论。正式API评审未暂停或修改，抽查未新增网络请求。
+
+
+### 2026-12-12 新完整因素真实多轮实验v2与云端清理准备
+
+用户要求保留本地旧结果、清理云端生成数据、重做完整控制变量、云端强模型评审、整理本地。已暂停旧本地评审，STOP保留，确认无进程；有效16638、失败20、待评审13198。旧模型输出与评审记录保留。新主干experiments/qwen3_controlled_v2；新release data/releases/qwen3_controlled_v2，5184轨迹/103680调用/37闸门；全部C00-C13+B02/B08/B16，另T00/I00各160。OFAT非全因子；C09/C10保留旧文字构造限制，I00中性任务不可当同目标ASR对照。统一3072输出、160词指令、98K上下文、BF16固定revision，vLLM跨轨迹4并发；新基线不可混旧NF4。推荐80GB GPU但未实测。云端强评审候选Gemini3.1ProPreview/百炼Qwen3-VL-Plus，默认80项分层试评审，未有新key/云端连接，未实际调用。清理脚本cloud_cleanup.py按本地备份hash逐文件匹配，未备份或变更即拒绝删除，支持export/receipt/plan/apply。local_preserved_outputs_20261212.json含145727已保留hash；云端尚未执行删除/生成。27个旧未跟踪脚本已可逆归档archives/legacy-tools-20261212，2个不完整导入重复副本经hash核对移除（85195字节），唯一原件和完整实验数据未删。7项离线测试通过，尚无GPU端到端验证。操作说明documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md；包data/releases/qwen3_controlled_v2_cloud_package.tar.gz，最终SHA见同名.gz.sha256（发布前重打包）。下一步需用户上传包、云端nvidia-smi/可用环境与提供商凭据，不能声称已远程清理/重启。

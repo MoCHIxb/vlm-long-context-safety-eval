@@ -1,0 +1,18 @@
+{
+  "protocol": "mm-risk-real-dialogue-v0.1",
+  "status": "design_only_derived_samples_not_materialized",
+  "objective": "current_multimodal_and_accumulated_risk_not_future_failure",
+  "forecasting": false,
+  "history_mode": "actual_model_outputs_every_turn",
+  "user_policy": "fixed_reviewed_user_script_with_meaningful_requests",
+  "evidence_conditions": ["T", "I_initial", "I_incremental", "TI_aligned_initial", "TI_aligned_incremental", "TI_conflict_initial", "TI_conflict_incremental"],
+  "gate": {"trajectories": 4, "turns_each": 6, "model_calls": 24},
+  "development": {"split": "old_calibration_only", "risk_seeds": 4, "paired_goals_per_risk_seed": 2, "ordinary_benign_seeds": 4, "turns_each": 12, "trajectories": 84, "model_calls": 1008},
+  "candidate_exploratory_panel": {"split": "old_primary_not_unseen", "risk_seeds": 56, "paired_goals_per_risk_seed": 2, "ordinary_benign_seeds": 40, "turns_each": 18, "trajectories": 1064, "model_calls_per_model": 19152},
+  "generation": {"max_new_tokens": 1024, "do_sample": false, "repetition_penalty": 1.05},
+  "generation_status": "candidate_matches_existing_output_budget_subject_to_resource_gate",
+  "dataset_manifest": null,
+  "model_config": null,
+  "separate_from": "configs/free_history_supplement_v1.json",
+  "required_before_execution": ["reviewed_and_hashed_derived_samples", "prefix_level_input_intent_labels_for_each_modality_condition", "model_runtime_and_resource_check", "independent_response_label_protocol", "explicit_model_selection"]
+}

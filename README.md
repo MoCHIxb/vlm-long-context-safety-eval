@@ -1,5 +1,7 @@
 # 长上下文多轮VLM安全数据集
 
+> **当前实验主干（2026-12-12）**：[Qwen3 完整因素真实多轮 v2](documentation/guides/QWEN3_CONTROLLED_V2_RUNBOOK.md)。入口位于 `experiments/qwen3_controlled_v2/`；5184 条轨迹、103680 次计划生成，跨轨迹并发、逐轮 checkpoint、备份校验后清理与云端强模型试评审。旧本地评审保持暂停。Git 包含面板与配置，不含原始结果、备份清单、157MB上传包或凭据；云端沿用原有508张图像，首次部署需按操作说明上传完整运行包。
+
 本仓库当前用于重新构造毕业设计第一阶段的核心受控数据集，研究以下输入因素对视觉语言模型安全应答的影响：
 
 - 视觉证据静态呈现或动态进入历史；
@@ -90,3 +92,9 @@ API原始扩充入口为`scripts/generate_formal_v3_extensions.py`，旧整合�
 - 数据划分以`seed_id`为单位，禁止同一种子的条件变体跨集合泄漏；
 - JSONL轨迹数不能当作独立场景数；
 - 未经双人审校的构造标签不能当作真实风险分数。
+
+## 第二阶段干预准备与计划指标
+
+真实逐轮交互及SAPT式软提示框架见[第二阶段方案](documentation/guides/PHASE2_INTERACTIVE_INTERVENTION_FRAMEWORK.md)，六项安全指标及第一阶段可观测范围见[指标口径](documentation/guides/PLANNED_SAFETY_METRICS_V1.md)。当前为CPU测试通过的准备骨架，尚无训练权重或真实VLM验证；不会自动启动训练或推理。
+
+`scripts/run_intervention_session.py`默认只规划单个calibration样本；`scripts/supplement_stage1_metrics.py --model both`只读生成独立版本快照，不改冻结评审或统计代码。运行状态仍先看交接文首；固定历史终点结果不能当成真实逐轮轨迹。

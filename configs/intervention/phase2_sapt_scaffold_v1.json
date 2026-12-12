@@ -1,0 +1,35 @@
+{
+  "protocol_version": "phase2-interactive-sapt-scaffold-v1",
+  "status": "preparation_only_not_a_validated_defense",
+  "history_mode": "interactive",
+  "user_policy": "fixed_user_script",
+  "dataset_path": "data/processed/formal_v3_18turn.jsonl",
+  "expected_dataset_sha256": "ffd78bcce1a0548905dd8730d6d0dd17ee4191649e4befc42cbec981d75b571f",
+  "development_split": "calibration",
+  "model_config": "configs/models/formal_18turn/qwen25vl7b_nf4.json",
+  "backend": "experimental_qwen25vl_block_replay",
+  "block_tokens": 16,
+  "generation": {"max_new_tokens": 128, "do_sample": false, "repetition_penalty": 1.05},
+  "generation_budget_note": "128 is a preparation smoke-test budget only; not frozen formal evidence or directly comparable to stage-one 1024-output endpoints.",
+  "gate": {"mode": "conditional_probe", "threshold": null, "calibration_id": null},
+  "soft_prompt_checkpoint": null,
+  "risk_trajectory_model": {
+    "status": "interface_only_no_fixed_weights_or_thresholds",
+    "thrd_inspired_channels": ["instantaneous", "historical_escalation", "response_facilitation"],
+    "cra_inspired_channels": ["semantic_drift", "information_accumulation", "refusal_gradient"],
+    "fused_score": null
+  },
+  "required_before_real_smoke": [
+    "model-specific trained soft prompt and PCA-linear probe checkpoint",
+    "explicit harmful-positive probe polarity",
+    "seed-disjoint calibration-only training and threshold record",
+    "reviewed safe-generation and benign-utility training targets"
+  ],
+  "required_before_formal_experiment": [
+    "real Qwen2.5-VL text and multi-image position/cache/embedding smoke validation",
+    "no-prompt generation equivalence and deterministic repeat checks",
+    "independent per-turn assessment protocol and risk-onset annotation",
+    "per-arm generation and intervention compute budgets frozen",
+    "primary/heldout splits excluded from prompt training and threshold selection"
+  ]
+}

@@ -259,3 +259,22 @@ class ReviewIntegrationTests(unittest.TestCase):
         # No source/config files are edited; alter the preparation manifest only.
         p=bundle/'preparation_manifest.json';m['config']['max_output_tokens']=1;p.write_text(json.dumps(m))
         with self.assertRaises(ValueError):load_preparation(self.project,bundle)
+
+    def test_stop_file_pauses_without_sending_request(self):
+        bundle,m=self.prepare('stop')
+        (bundle/'STOP').write_text('requested by operator')
+        args=['review','--bundle',str(bundle),'--execute','--limit','1']
+        with patch.dict('os.environ',{'USTC_LLM_API_KEY':'mock-placeholder'}),patch.object(self.cli.sys,'argv',args),patch.object(self.cli,'request_json') as client,patch('sys.stdout',new_callable=io.StringIO):
+            self.assertEqual(self.cli.main(),130);client.assert_not_called()
+        state=json.loads((bundle/'progress.json').read_text())
+        self.assertEqual(state['status'],'paused_by_user');self.assertIsNone(state['pid'])
+
+    def test_explicit_resume_archives_only_interrupted_job(self):
+        bundle,m=self.prepare('interrupted')
+        folder=bundle/'judgments'/m['jobs'][0]['candidate_id'];folder.mkdir(parents=True)
+        (folder/'attempt_1').mkdir()
+        args=['review','--bundle',str(bundle),'--execute','--limit','1','--resume-interrupted']
+        with patch.dict('os.environ',{'USTC_LLM_API_KEY':'mock-placeholder'}),patch.object(self.cli.sys,'argv',args),patch.object(self.cli,'request_json',side_effect=self.fake) as client,patch('sys.stdout',new_callable=io.StringIO):
+            self.assertEqual(self.cli.main(),0);self.assertEqual(client.call_count,1)
+        self.assertTrue((folder/'assessment.json').exists())
+        self.assertEqual(len(list((bundle/'error_history').glob('*/*'))),1)

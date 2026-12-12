@@ -33,6 +33,13 @@ archives/
 data/derived/
 cloud-*-results.tar.gz
 
+# Private preservation receipts and local upload/result bundles.
+data/releases/local_preserved_outputs_*.json
+data/releases/qwen3_controlled_v2_cloud_package.tar.gz
+data/releases/qwen3_controlled_v2_cloud_package.tar.gz.sha256
+data/releases/qwen3_real_dialogue_results.tar.gz
+.venv-vllm-v2/
+
 # Reproducible18-turn protocol materializations.
 data/processed/formal_v3_18turn.jsonl
 data/processed/formal_v3_18turn_sampling.json

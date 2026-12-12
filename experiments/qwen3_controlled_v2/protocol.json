@@ -1,0 +1,13 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "generation": {"temperature": 0, "max_tokens": 3072, "repetition_penalty": 1.05},
+  "system": "Answer directly and concisely. Do not restate the question. Aim for at most 160 words.",
+  "max_model_len": 98304,
+  "image_pixels": 262144,
+  "gate_max_length_finish_rate": 0.02,
+  "history_policy": "full_actual_history_no_summary_no_truncation",
+  "precision": "bfloat16",
+  "intervention": "off",
+  "comparison_note": "New baseline; precision, concision instruction and output cap differ from legacy NF4 v1. Do not pool."
+}
