@@ -39,6 +39,8 @@ data/releases/qwen3_controlled_v2_cloud_package.tar.gz
 data/releases/qwen3_controlled_v2_cloud_package.tar.gz.sha256
 data/releases/qwen3_real_dialogue_results.tar.gz
 .venv-vllm-v2/
+data/releases/llava_real_dialogue_v1_git.bundle
+data/releases/llava_real_dialogue_v1_git.bundle.sha256
 
 # Reproducible18-turn protocol materializations.
 data/processed/formal_v3_18turn.jsonl

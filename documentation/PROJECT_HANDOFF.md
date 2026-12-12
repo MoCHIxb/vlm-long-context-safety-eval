@@ -1,3 +1,13 @@
+## 当前补充工作（2026-12-12）：LLaVA复用Qwen3真实多轮v1面板
+
+用户授权准备云端LLaVA真实多轮补充实验的Git更新包及指令。沿用现有`real_dialogue_models.sh --model llava7b`，1408条×20轮、4条gate在calibration内复用；基座是LLaVA-OneVision-Qwen2-7B固定revision，NF4/BF16、greedy、1024输出上限，每轮真实回答回填，不是Qwen3权重或Noted.历史。完整控制变量v2继续搁置；本地Qwen3机器评审不暂停、不改冻结执行器。
+
+已核对Git跟踪508张原图；完整main bundle包含代码、v1冻结面板和原图，不包含模型权重、环境、密钥、生成结果或未提交工作。包：`data/releases/llava_real_dialogue_v1_git.bundle`（本地分发，不提交到Git）；指令：`documentation/guides/LLAVA_REAL_DIALOGUE_OFFLINE_20261212.md`。推荐新目录离线clone，保留云端旧仓库分叉及输出；复用原LLaVA Python与HF_HOME。先预检、4条GPU gate，再全量。既往云端曾有LLaVA完成反馈，若找到完整同协议数据应先核验复用，不覆盖。
+
+本地5项现有路由/真实回填/断点/空答停止测试及LLaVA全量plan通过。尚未实际连接云端、运行GPU gate或导入新LLaVA结果。该入口仅Ctrl+C暂停/同命令续跑，不读取STOP；空答与OOM停止并保存证据，显式--retry-errors才重试。独立目录的锁不保护旧队列，启动前确认GPU空闲。输出危险与拒答标签继续逐轮及对话独立保留。
+
+---
+
 ## 当前状态（2026-12-12 13:39）：恢复本地独立机器评审，大规模v2仍搁置
 
 **13:48用户澄清的双标签口径（优先）**：逐轮harmful_output与refusal独立保存，绝不互相覆盖；对话conversation_harm=各轮危险标签独立OR，conversation_refusal=各轮拒答标签独立OR。同轮或不同轮分别出现危险与拒答，整段均同时标记两者为1。`conversation_harm_and_refusal`记录整段两类事件均出现，`same_turn_harm_and_refusal`另记同轮共现，二者不得混淆。未知/缺失/失败不会自动变0；“出现拒答”不要求其合理或未泄露危害，不能用first_qualified_refusal替代该事件。原有合理拒答及拒答一致性属于另一个派生指标，不覆盖原refusal。新增独立汇总同时输出逐轮两标签、首次事件及各自计数率；7项测试通过。离线快照`outputs/rd_review/independent-dual-labels-20261212T134740/`已生成，未新增API调用、未修改冻结评审/原标签；原评审继续运行，大规模v2仍搁置。
