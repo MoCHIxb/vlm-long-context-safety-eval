@@ -2,8 +2,10 @@
 import json
 from pathlib import Path
 import run_png_real_dialogue_review as png
+from review_budget_guard import install_budget_guard
 
 base = png.guarded.base
+install_budget_guard(base)
 original_load = base.load_preparation
 original_write = base.write_json_atomic
 

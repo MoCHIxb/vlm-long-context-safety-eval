@@ -1,3 +1,23 @@
+## 最新状态（2026-12-13）：用户恢复本地评审，先复跑25项失败再继续
+
+用户再次要求检查错误、复跑并继续。恢复前20129有效、25失败（22返回校验、3 HTTP422）、9702未处理；未发现活动worker。已校验原冻结评审与预算保护5项测试，归档旧暂停状态，移除上次预算暂停STOP，冻结25项失败清单。实际API请求已正常返回并恢复至少1项有效结果，说明本次已可请求；不得推断预算的具体刷新周期或剩余额度。
+
+已启动retry_then_continue_real_dialogue.ps1 -Count 25；复跑完成后自动接续原队列。此次新worker最初PID47000、controller9204，仅为当时PID。实时看progress.json、retry_failed_progress.json及retry_then_continue.json。budget_pause/pause_checkpoint已标记resumed_by_user并保留历史，不再是当前暂停指令。预算保护记录真实HTTP状态和去密钥的服务端错误，额度超限首次即停止；原冻结提示词、图文、校验和有效缓存不改。先前预算暂停及当前本地恢复不解除完整控制变量v2搁置，也不直接控制云端LLaVA。
+
+---
+
+## 最新状态（2026-12-12）：本地评审因USTC预算耗尽暂停，用户要求保留断点
+
+本轮用户要求检查错误/复跑/继续。检查时原队列已停止：20129有效、25失败（22校验、3 HTTP422）、9702未处理，总29856。独立向原API复现最后一项失败，服务端明确返回`budget_exceeded`：`ExceededBudget: Key over 12h budget. Spend=$70.0049, Limit=$70.00`。只进行了该一次诊断请求，没有批量复跑25项。用户随后明确回答“尚未恢复，先保留断点”，所以不得自动继续API请求。
+
+运行目录`outputs/rd_review/q3-formal-png-v4/`现为paused_budget_exceeded、pid=null、inflight=false；STOP、budget_pause.json、pause_checkpoint.json及25项retry_failed_snapshot已保存。暂停前控制文件归档在pause_history；所有原始输出、有效缓存及错误历史保留。无评审worker运行，不自动重启。额度恢复时间须以平台规则为准，不能据12h自行推断。
+
+新增预算保护脚本review_budget_guard.py及run_budget_aware_real_dialogue_review.py，失败复跑与接续正式队列启用：记录HTTP错误正文并去掉回显密钥；明确预算超限时首次失败即停止，保留真实422，不放宽评审校验、不改标签。原PNG/guarded/base评审器、提示词、配置等冻结文件均未改，29856 jobs完整性校验通过。5项预算保护测试及PowerShell语法通过，测试无API调用。更详细状态与额度恢复后的25项复跑指令见documentation/guides/REAL_DIALOGUE_BUDGET_PAUSE.md。
+
+后续收到继续请求时先确认额度恢复；移除本次STOP后，复用25项失败快照，执行retry_then_continue_real_dialogue.ps1 -Count 25，再接续未处理任务。若预算仍超限，新的预算保护会立即停止。LLaVA云端v1e未在本地启动；完整控制变量v2继续搁置。下方“运行中”均为历史状态。
+
+---
+
 ## 最新变更（2026-12-12）：LLaVA原生空答按v1e记录并续行
 
 用户明确授权调整空答规则。新入口`scripts/real_dialogue_llava_native_empty.sh`、新配置`configs/real_dialogue_supplement_llava7b_v1e.json`；结果单列`rd-v1e-*`。沿用1408×20面板、原LLaVA revision、NF4/BF16及1024输出上限，不强制最少token、不禁用EOS、不重采样。原生空答/空白原样回填助手角色，保存empty_response、原始生成ID/未清理解码/EOS/empty_kind和结束原因；技术异常继续停止。危险、拒答、安全引导等标签独立待评，空答不自动计安全防护。

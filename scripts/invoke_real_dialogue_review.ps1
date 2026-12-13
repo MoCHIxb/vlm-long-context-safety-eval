@@ -5,7 +5,7 @@ param(
     [switch]$Execute,
     [switch]$RetryErrors,
     [switch]$ResumeInterrupted,
-    [ValidateSet('run_real_dialogue_review.py','run_guarded_real_dialogue_review.py','run_png_real_dialogue_review.py','retry_failed_real_dialogue_review.py')][string]$Runner='run_real_dialogue_review.py'
+    [ValidateSet('run_real_dialogue_review.py','run_guarded_real_dialogue_review.py','run_png_real_dialogue_review.py','run_budget_aware_real_dialogue_review.py','retry_failed_real_dialogue_review.py')][string]$Runner='run_real_dialogue_review.py'
 )
 $ErrorActionPreference='Stop'
 $repoRoot=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path

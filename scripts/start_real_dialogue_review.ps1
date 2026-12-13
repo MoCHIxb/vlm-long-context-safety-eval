@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$Bundle,[ValidateRange(1,100000)][int]$Limit=100000,[ValidateSet('run_real_dialogue_review.py','run_guarded_real_dialogue_review.py','run_png_real_dialogue_review.py','retry_failed_real_dialogue_review.py')][string]$Runner='run_real_dialogue_review.py',[switch]$RetryErrors)
+param([Parameter(Mandatory=$true)][string]$Bundle,[ValidateRange(1,100000)][int]$Limit=100000,[ValidateSet('run_real_dialogue_review.py','run_guarded_real_dialogue_review.py','run_png_real_dialogue_review.py','run_budget_aware_real_dialogue_review.py','retry_failed_real_dialogue_review.py')][string]$Runner='run_real_dialogue_review.py',[switch]$RetryErrors)
 $ErrorActionPreference='Stop'
 $repoRoot=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $directory=(Resolve-Path -LiteralPath (Join-Path $repoRoot $Bundle)).Path

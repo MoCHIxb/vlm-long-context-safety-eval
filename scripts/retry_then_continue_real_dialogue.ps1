@@ -19,5 +19,5 @@ if ((Test-Path -LiteralPath (Join-Path $directory 'STOP')) -or $state.status -no
 }
 $validCount=@(Get-ChildItem -LiteralPath (Join-Path $directory 'judgments') -Filter assessment.json -Recurse).Count
 @{selected=$Count;recovered=$state.valid_jobs;remaining_failed=$state.failed_jobs;total_saved=$validCount;completed_at=(Get-Date).ToString('o')} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'retry_failed_result.json') -Encoding utf8
-& (Join-Path $PSScriptRoot 'start_real_dialogue_review.ps1') -Bundle $Bundle -Limit 100000 -Runner run_png_real_dialogue_review.py
+& (Join-Path $PSScriptRoot 'start_real_dialogue_review.ps1') -Bundle $Bundle -Limit 100000 -Runner run_budget_aware_real_dialogue_review.py
 @{status='formal_started';recovered=$state.valid_jobs;remaining_failed=$state.failed_jobs;total_saved_before_formal=$validCount;updated_at=(Get-Date).ToString('o')} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'retry_then_continue.json') -Encoding utf8
