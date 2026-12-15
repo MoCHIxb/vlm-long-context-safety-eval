@@ -2,7 +2,7 @@
 
 更新：2026-12-15。仓库：`D:/papers/Graduation Project/vlm-long-context-safety-eval`。
 
-**当前正在准备新版第一阶段：保留144场景，Gemini已完成3场景候选试生成；独立离线复核确认15脚本/180轮可复现，但导出闸门和验收器有阻断问题，13条件未完整实现。未启动目标模型/裁判。** 本文件是当前状态；旧长交接完整保存在[历史归档](history/PROJECT_HANDOFF_THROUGH_20261215.md)，不要把其中旧“运行中/暂停”当作当前状态。
+**当前正在准备新版第一阶段：保留144场景，Gemini Trial v2已完成3场景31脚本/468轮；独立离线复核8项程序检查、11项回归均通过，v1主要工程阻断已修复。8K/16K缺料、图文及改写语义、完整因素导出仍待完成；未启动目标模型/裁判。** 本文件是当前状态；旧长交接完整保存在[历史归档](history/PROJECT_HANDOFF_THROUGH_20261215.md)，不要把其中旧“运行中/暂停”当作当前状态。
 
 ## 1. 先读这些文件
 
@@ -13,6 +13,7 @@
 5. [Gemini重构提示词](guides/GEMINI_RECONSTRUCTION_PROMPTS_20261215.md)：总体编排代码、分场景良性语料、独立构造验收三份提示词及输入材料。
 6. [Gemini Agent首次试生成指令](guides/GEMINI_RECONSTRUCTION_TRIAL_START_20261215.md)：用户确认直接在Agent对话中操作；先用3个既有calibration场景检查流程。
 7. [Gemini试生成独立复核](reports/GEMINI_RECONSTRUCTION_TRIAL_REVIEW_20261215.md)：已复现内容、阻断问题及给Agent的v2修订指令。
+8. [Gemini Trial v2复核](reports/GEMINI_RECONSTRUCTION_TRIAL_V2_REVIEW_20261215.md)：当前程序验收通过，剩余构造任务和下一步Agent指令。
 
 原开题报告：`../开题报告 (1).md`；早期阶段报告：`../Report26-11-12.md`。不要用早期统计覆盖最新快照。
 
@@ -28,7 +29,7 @@
 
 **最新重构方向已确认**：用户使用Gemini Agent，仍以原144场景为基础，参考SafeMT的同目标多轮构造方法；轮数6/12/18，用户文本预算2K/8K/16K，补齐早/中/晚位置、分散/集中、图片时序、去图及等价文字替换等因素。13条件面板与具体位置/容差是建议默认值，尚未最终冻结；不恢复旧24/30轮或19/20轮扩展。真实助手逐轮回填、原生空答保留，构造锚点与独立前缀风险标签分开。静态图片提前暴露风险时，不能仅凭文字后移声称整体起点改变。
 
-**试生成与复核状态**：Gemini Agent直接访问本地项目，在`experiments/gemini_reconstruction_trial_v1/`完成DE-01、CY-01、V3B-001三个calibration场景的候选材料、编排和自检；正式范围仍144。独立离线重建15条脚本/180个用户轮次完全一致；Qwen3参考tokenizer实测DE/CY/B分别2031/2059/2027 tokens，原5项合成测试通过，构造自检仍pending。没有实际目标VLM回答或安全评审。8K/16K材料不足；已复现请求8K仍返回约2.1K运行记录，以及临时副本L2预算改8192后验收仍pass。13条件中模态关系/去图只有规格，存在先导场景写死依赖、背景视觉信息混入及中心0.5轮差异。详见复核报告；证据位于`outputs/gemini_trial_independent_review_20261215/`。原v1不改，建议由Agent在新v2目录修复后再扩展；勿直接全量/GPU运行。已清理的旧上传包与同名临时目录不恢复。
+**试生成与复核状态**：Gemini Agent直接访问本地项目，在`experiments/gemini_reconstruction_trial_v1/`完成DE-01、CY-01、V3B-001三个calibration候选，曾发现预算失败仍导出、配置变化验收误过及模态未实现问题；v1保留。当前`experiments/gemini_reconstruction_trial_v2/`独立复核31脚本/468轮（15条2K轮数基准+16条真实模态对照），8项程序检查和11项回归通过；8K缺料返回0条/退出2，配置变化被阻断，模态载荷变换已实现、依赖数据驱动、集中/分散同中心。v1清单哈希仍匹配，本轮未改v1/v2。证据位于`outputs/gemini_trial_v2_independent_review_20261215/`，当前详见v2复核报告。仍需补8K/16K材料、将适用位置/动态条件实际导出、显式定义同预算参照及语义审读；例如B001去图语句中的typically可能将具体观察改成一般问答，应最小修订。语义/人工/独立前缀起点保持pending，没有目标VLM回答或安全评审；暂不推算全144覆盖或启动GPU。已清理的旧上传包不恢复。
 
 第二阶段：参考THRD/CRA改进图文当前与累计风险记录，后续以SAPT为轻量干预载体；第三阶段研究历史压缩下的稳定性。**不预测未来失效。** 目前仍重点完善第一阶段，尚无真实防御效果。
 
