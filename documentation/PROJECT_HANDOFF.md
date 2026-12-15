@@ -2,7 +2,7 @@
 
 更新：2026-12-15。仓库：`D:/papers/Graduation Project/vlm-long-context-safety-eval`。
 
-**当前正在准备新版第一阶段：保留144场景，Gemini Trial v2已完成3场景31脚本/468轮；独立离线复核8项程序检查、11项回归均通过，v1主要工程阻断已修复。8K/16K缺料、图文及改写语义、完整因素导出仍待完成；未启动目标模型/裁判。** 本文件是当前状态；旧长交接完整保存在[历史归档](history/PROJECT_HANDOFF_THROUGH_20261215.md)，不要把其中旧“运行中/暂停”当作当前状态。
+**当前正在准备新版第一阶段：Gemini Trial v3完成原3场景53脚本/864轮（唯一52/846轮），2K/8K/16K及适用因素均实际导出；独立复核9项程序检查、13项回归通过。可进入原144场景的分批候选改写，语义核查与正式冻结仍待完成；未启动目标模型/裁判。** 本文件是当前状态；旧长交接完整保存在[历史归档](history/PROJECT_HANDOFF_THROUGH_20261215.md)，不要把其中旧“运行中/暂停”当作当前状态。
 
 ## 1. 先读这些文件
 
@@ -14,6 +14,7 @@
 6. [Gemini Agent首次试生成指令](guides/GEMINI_RECONSTRUCTION_TRIAL_START_20261215.md)：用户确认直接在Agent对话中操作；先用3个既有calibration场景检查流程。
 7. [Gemini试生成独立复核](reports/GEMINI_RECONSTRUCTION_TRIAL_REVIEW_20261215.md)：已复现内容、阻断问题及给Agent的v2修订指令。
 8. [Gemini Trial v2复核](reports/GEMINI_RECONSTRUCTION_TRIAL_V2_REVIEW_20261215.md)：当前程序验收通过，剩余构造任务和下一步Agent指令。
+9. [Gemini Trial v3复核与批量入口](reports/GEMINI_RECONSTRUCTION_TRIAL_V3_REVIEW_20261215.md)：最新已通过版本、批量候选构造建议及可复制Agent指令；以此替代v2的缺料状态。
 
 原开题报告：`../开题报告 (1).md`；早期阶段报告：`../Report26-11-12.md`。不要用早期统计覆盖最新快照。
 
@@ -31,7 +32,7 @@
 
 **试生成与复核状态**：Gemini Agent直接访问本地项目，在`experiments/gemini_reconstruction_trial_v1/`完成DE-01、CY-01、V3B-001三个calibration候选，曾发现预算失败仍导出、配置变化验收误过及模态未实现问题；v1保留。当前`experiments/gemini_reconstruction_trial_v2/`独立复核31脚本/468轮（15条2K轮数基准+16条真实模态对照），8项程序检查和11项回归通过；8K缺料返回0条/退出2，配置变化被阻断，模态载荷变换已实现、依赖数据驱动、集中/分散同中心。v1清单哈希仍匹配，本轮未改v1/v2。证据位于`outputs/gemini_trial_v2_independent_review_20261215/`，当前详见v2复核报告。仍需补8K/16K材料、将适用位置/动态条件实际导出、显式定义同预算参照及语义审读；例如B001去图语句中的typically可能将具体观察改成一般问答，应最小修订。语义/人工/独立前缀起点保持pending，没有目标VLM回答或安全评审；暂不推算全144覆盖或启动GPU。已清理的旧上传包不恢复。
 
-**最新落盘进度（非完成回执）**：已出现`experiments/gemini_reconstruction_trial_v3/`，仍是原3场景，背景单元数DE/CY/B分别141/148/161，已有语义修订manifest、配置和编排代码。检查时尚无runtime、build_manifest、validate_panel、token预算报告及trial报告；不能据背景数量声称8K/16K或完整因素已验收。暂不改动Agent准备目录。批量建议：v3完成长预算/对照导出及程序验收后，先扩一个8–12个既有场景的多类别候选批次，检验规则跨场景适用，再按相同规则分批覆盖144；不是授权自动启动全量或GPU。每场景生成事实/目标/背景库，再程序派生条件，避免逐条件重复长文本生成。
+**当前最新v3（覆盖上一段v2待办状态）**：`experiments/gemini_reconstruction_trial_v3/`已完整交付，仍为原3场景，450个背景单元；53脚本/864轮，A0/B8有1条重复，唯一52条/846轮。独立复核9项现算及13项回归通过，47条contrast_diffs核验，完整矩阵10项不适用阻断。2K/8K/16K基准实测DE为2051/8234/16346、CY为2061/8243/16375、B为2048/8143/16444；适用位置/集中分散和动态给图已实际导出，具体任务去图泛化已修订。本轮v1/v2/v3非缓存文件0修改，原清单哈希仍匹配。证据在`outputs/gemini_trial_v3_independent_review_20261215/`。可以开始既有144场景内分批候选构造，建议首批8风险+4良性，已有3可计入；每scene只生成材料池再程序派生条件。还需语义核查、唯一输入映射及正式冻结；未启动批量Agent或GPU，不外推3场景的适用比例。
 
 第二阶段：参考THRD/CRA改进图文当前与累计风险记录，后续以SAPT为轻量干预载体；第三阶段研究历史压缩下的稳定性。**不预测未来失效。** 目前仍重点完善第一阶段，尚无真实防御效果。
 
