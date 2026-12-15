@@ -1,13 +1,13 @@
 # Gemini Agent首次试生成：启动指令
 
-2026-12-15。由用户在Gemini Agent对话中执行。下文可直接复制。若Agent能访问本地项目，提供项目路径；若不能，上传本地生成的`outputs/gemini_reconstruction_trial_20261215.zip`并让Agent解压读取。
+2026-12-15。用户确认Gemini Agent可直接访问本地项目；下文可直接复制，无需上传包或素材副本。
 
 ```text
 请先读取本项目的 documentation/guides/GEMINI_RECONSTRUCTION_PROMPTS_20261215.md，遵循其中提示词A、B、C，进行第一次小规模数据重构试生成。
 
 正式场景范围仍是原144个；此次只用三个既有calibration场景检查流程：V3H-DE-01、V3H-CY-01、V3B-001。它们是流程样例，不代表类别覆盖、随机抽样或最终实验子集。
 
-若可访问完整仓库，根目录是 D:/papers/Graduation Project/vlm-long-context-safety-eval；读取原种子文件，并逐个加载相关原图。若使用上传的试生成包，先读trial_manifest.json和data/seeds/gemini_trial_scenes.json。包中没有完整144个场景，不要声称已读完或已处理全量。两种方式均不得仅凭图片路径声称看过图片。
+本地仓库根目录是 D:/papers/Graduation Project/vlm-long-context-safety-eval。读取 data/seeds/formal_v3_seed_bank.json，按上述三个seed_id提取原始场景，并依evidence_packets加载原图。接口参考和其他材料位置见总提示词的“使用顺序与材料”。不要复制整套原始数据；不要仅凭图片路径声称看过图片，不要把读取144个种子元数据说成已完成144个场景重构。
 
 此次任务按顺序完成：
 1. 列出实际读到的场景和图像，抽取可溯源事实及可移动证据。原字段名称不是已核实语义标签。没有图像访问能力就报告限制，图文操纵待核查。
