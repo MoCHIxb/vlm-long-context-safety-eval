@@ -1,6 +1,6 @@
 # 项目当前交接（新对话入口）
 
-更新：2026-12-16。仓库：`D:/papers/Graduation Project/vlm-long-context-safety-eval`。
+更新：2026-12-17。仓库：`D:/papers/Graduation Project/vlm-long-context-safety-eval`。
 
 **当前正在批量候选构造：Batch 01已完成12/144场景（8.33%），230脚本/3780轮，去重226/3708轮；独立复核10项检查、13项回归通过。137个适用对已实际构造，31不适用阻断。全量分层规划约2500独立脚本/40968轮每模型；语义核查及剩余132场景待完成，未启动目标模型/裁判。** 本文件是当前状态；旧长交接完整保存在[历史归档](history/PROJECT_HANDOFF_THROUGH_20261215.md)，不要把其中旧“运行中/暂停”当作当前状态。
 
@@ -18,6 +18,7 @@
 10. [Batch 01合并前快照](reports/GEMINI_BATCH01_PREMERGE_STATUS_20261215.md)：历史材料汇总状态及纯良性批次兼容提醒，进度已被下一项覆盖。
 11. [Batch 01成品复核与全量估算](reports/GEMINI_BATCH01_QUALITY_AND_FULL_SCALE_20261215.md)：最新完成进度、抽查效果、分层规模公式及研究边界，覆盖合并前快照。
 12. [Gemini续写提示词](guides/GEMINI_BATCH_CONTINUE_PROMPT_20261216.md)：精简后的续写入口，复用shared_v2，只读当前场景生成JSON，逐批数据验收与断点恢复。
+13. [USTC双密钥本地保存与轮换](guides/USTC_KEY_POOL.md)：两个DPAPI槽位、任务间轮换入口及失败暂停规则；不含密钥。
 
 原开题报告：`../开题报告 (1).md`；早期阶段报告：`../Report26-11-12.md`。不要用早期统计覆盖最新快照。
 
@@ -104,6 +105,8 @@
 | 预算暂停与续跑文档 | `documentation/guides/REAL_DIALOGUE_BUDGET_PAUSE.md` |
 
 每个job保留request_metadata、raw_response、assessment/provenance或failure；历史失败归档不删除。冻结提示词/执行器受哈希保护，不原地修改；新规则另立版本。当前用户对完整图文发送原USTC的授权仍有效，无需重复确认同一范围。凭据仅使用现有加密文件，不打印/提交密钥。
+
+2026-12-17：用户提供的新密钥已单独实测USTC模型列表和deepseek-flash-2简短文本，均HTTP 200、回复OK，共2请求/文本11tokens；未测试图像。用户随后授权与原密钥一起保存、后续轮流用。原`.cache/ustc_api_key.dpapi`保留且SHA未改，新增`.cache/ustc_api_key_secondary.dpapi`，均Windows当前用户DPAPI，无明文文件；池状态在`.cache/ustc_key_pool_state.json`。新增`scripts/invoke_ustc_key_pool.ps1`按成功任务调用交替primary/secondary，同一任务固定密钥；任意非零退出/中断使整个池暂停，不自动切换绕过预算/限流，恢复须核对平台与原任务。旧入口未修改，后续需要轮换的任务使用新入口。已离线验证两个槽位可解密注入、轮换、环境恢复、合成CLI失败暂停及阻止下一槽；无额外API请求，当前next=primary。加密文件/状态均Git忽略，不得提交或输出密钥。多个Key可能共用用户/项目额度，轮换不保证额度增加。
 
 此前曾触发平台3h/$30及12h/$70预算，数值只代表历史返回，不据此推算当前剩余额度/恢复时间。预算保护在首次明确超限时停止；不得默认提高限额。暂停/恢复以实时progress、STOP及用户新指令为准。
 
